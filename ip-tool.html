@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>ITパスポート計算トレーナー</title>
+
+<style>
+
+body{
+font-family:sans-serif;
+background:#f4f6f8;
+text-align:center;
+}
+
+.container{
+max-width:700px;
+margin:auto;
+background:white;
+padding:25px;
+border-radius:10px;
+box-shadow:0 3px 10px rgba(0,0,0,0.1);
+margin-top:40px;
+}
+
+button{
+padding:10px 20px;
+border:none;
+background:#2b7cff;
+color:white;
+border-radius:6px;
+font-size:16px;
+margin-top:15px;
+cursor:pointer;
+}
+
+input{
+padding:8px;
+font-size:16px;
+width:150px;
+text-align:center;
+}
+
+select{
+padding:8px;
+font-size:16px;
+}
+
+.hidden{
+display:none;
+}
+
+label{
+display:block;
+margin:5px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container" id="startScreen">
+
+<h2>ITパスポート計算トレーナー</h2>
+
+<h3>問題タイプ</h3>
+
+<label><input type="checkbox" value="breakEven"> 損益分岐点</label>
+<label><input type="checkbox" value="markup"> マークアップ率</label>
+<label><input type="checkbox" value="inventory"> 在庫回転率</label>
+<label><input type="checkbox" value="roi"> ROI</label>
+<label><input type="checkbox" value="depreciation"> 減価償却</label>
+<label><input type="checkbox" value="operation"> 稼働率</label>
+<label><input type="checkbox" value="safety"> 安全余裕率</label>
+<label><input type="checkbox" value="eoq"> EOQ</label>
+<label><input type="checkbox" value="queue"> 待ち行列</label>
+<label><input type="checkbox" value="response"> 応答時間</label>
+<label><input type="checkbox" value="throughput"> スループット</label>
+
+<h3>問題数</h3>
+
+<select id="questionCount">
+<option value="5">5問</option>
+<option value="10">10問</option>
+<option value="15">15問</option>
+<option value="20">20問</option>
+</select>
+
+<br>
+
+<button onclick="startTest()">テスト開始</button>
+
+</div>
+
+<div class="container hidden" id="quizScreen">
+
+<h3 id="progress"></h3>
+
+<p id="question"></p>
+
+<input id="answer" placeholder="答え">
+
+<br>
+
+<button onclick="submitAnswer()">次へ</button>
+
+</div>
+
+<div class="container hidden" id="resultScreen">
+
+<h2>結果</h2>
+
+<p id="score"></p>
+
+<h3 id="reviewTitle"></h3>
+
+<div id="review"></div>
+
+<button id="retryBtn" class="hidden" onclick="startReview()">復習テスト</button>
+
+<button onclick="location.reload()">もう一度</button>
+
+</div>
+
+<script>
+
+let questionTypes=[];
+let totalQuestions;
+let currentQuestion=0;
+let correctCount=0;
+let correctAnswer;
+
+let wrongQuestions=[];
+let reviewMode=false;
+let reviewIndex=0;
+
+function startTest(){
+
+const checked=document.querySelectorAll("input[type=checkbox]:checked");
+
+if(checked.length===0){
+alert("問題タイプを選んでください");
+return;
+}
+
+checked.forEach(c=>{
+questionTypes.push(c.value);
+});
+
+totalQuestions=Number(document.getElementById("questionCount").value);
+
+document.getElementById("startScreen").classList.add("hidden");
+document.getElementById("quizScreen").classList.remove("hidden");
+
+nextQuestion();
+}
+
+function nextQuestion(){
+
+document.getElementById("answer").value="";
+
+document.getElementById("progress").innerText=
+`問題 ${currentQuestion+1} / ${totalQuestions}`;
+
+const type=questionTypes[Math.floor(Math.random()*questionTypes.length)];
+
+if(type==="breakEven") breakEven();
+if(type==="markup") markup();
+if(type==="inventory") inventory();
+if(type==="roi") roi();
+if(type==="depreciation") depreciation();
+if(type==="operation") operation();
+if(type==="safety") safety();
+if(type==="eoq") eoq();
+if(type==="queue") queue();
+if(type==="response") response();
+if(type==="throughput") throughput();
+
+}
+
+function breakEven(){
+
+const type=Math.floor(Math.random()*3);
+
+const price=(Math.floor(Math.random()*10)+5)*100;
+const cost=(Math.floor(Math.random()*5)+2)*100;
+
+const margin=price-cost;
+const quantity=Math.floor(Math.random()*40)+20;
+const fixed=margin*quantity;
+const sales=price*quantity;
+
+if(type===0){
+correctAnswer=quantity;
+document.getElementById("question").innerText=
+`単価${price}円、変動費${cost}円、固定費${fixed}円。損益分岐点の販売数量は？`;
+}
+
+if(type===1){
+correctAnswer=fixed;
+document.getElementById("question").innerText=
+`単価${price}円、変動費${cost}円、損益分岐点販売数量${quantity}個。固定費はいくら？`;
+}
+
+if(type===2){
+correctAnswer=sales;
+document.getElementById("question").innerText=
+`単価${price}円、変動費${cost}円、固定費${fixed}円。損益分岐点売上高は？`;
+}
+
+}
+
+function markup(){
+
+const cost=(Math.floor(Math.random()*10)+5)*100;
+const rate=(Math.floor(Math.random()*5)+1)*10;
+
+const price=cost*(1+rate/100);
+
+correctAnswer=rate;
+
+document.getElementById("question").innerText=
+`仕入${cost}円の商品を${price}円で販売。マークアップ率(%)は？`;
+
+}
+
+function inventory(){
+
+const sales=(Math.floor(Math.random()*10)+10)*10000;
+const turnover=Math.floor(Math.random()*5)+2;
+
+const inventory=sales/turnover;
+
+correctAnswer=turnover;
+
+document.getElementById("question").innerText=
+`年間売上${sales}円、平均在庫${inventory}円。在庫回転率は？`;
+
+}
+
+function roi(){
+
+const profit=(Math.floor(Math.random()*10)+5)*10000;
+const investment=(Math.floor(Math.random()*10)+10)*10000;
+
+correctAnswer=Math.round(profit/investment*100);
+
+document.getElementById("question").innerText=
+`利益${profit}円、投資額${investment}円。ROI(%)は？`;
+
+}
+
+function depreciation(){
+
+const price=(Math.floor(Math.random()*10)+10)*100000;
+const years=(Math.floor(Math.random()*5)+3);
+
+correctAnswer=price/years;
+
+document.getElementById("question").innerText=
+`取得価格${price}円、耐用年数${years}年。定額法の年間減価償却費は？`;
+
+}
+
+function operation(){
+
+const run=(Math.floor(Math.random()*6)+4)*10;
+const total=100;
+
+correctAnswer=run;
+
+document.getElementById("question").innerText=
+`稼働時間${run}時間、総時間${total}時間。稼働率(%)は？`;
+
+}
+
+function safety(){
+
+const sales=(Math.floor(Math.random()*20)+30)*10000;
+const breakEven=(Math.floor(Math.random()*10)+10)*10000;
+
+correctAnswer=Math.round((sales-breakEven)/sales*100);
+
+document.getElementById("question").innerText=
+`売上${sales}円、損益分岐点売上${breakEven}円。安全余裕率(%)は？`;
+
+}
+
+function eoq(){
+
+const demand=(Math.floor(Math.random()*50)+50)*100;
+const orderCost=(Math.floor(Math.random()*5)+2)*1000;
+const holdCost=(Math.floor(Math.random()*5)+1)*100;
+
+correctAnswer=Math.round(Math.sqrt((2*demand*orderCost)/holdCost));
+
+document.getElementById("question").innerText=
+`年間需要${demand}個、発注費${orderCost}円、保管費${holdCost}円。EOQは？`;
+
+}
+
+function queue(){
+
+const lambda=(Math.floor(Math.random()*3)+2);
+const mu=lambda+Math.floor(Math.random()*3)+2;
+
+correctAnswer=(lambda*lambda)/(mu*(mu-lambda));
+
+document.getElementById("question").innerText=
+`到着率${lambda}人/分、サービス率${mu}人/分。平均待ち人数は？`;
+
+}
+
+function response(){
+
+const service=(Math.floor(Math.random()*5)+1);
+const wait=(Math.floor(Math.random()*5)+1);
+
+correctAnswer=service+wait;
+
+document.getElementById("question").innerText=
+`処理時間${service}秒、待ち時間${wait}秒。応答時間は？`;
+
+}
+
+function throughput(){
+
+const jobs=(Math.floor(Math.random()*10)+10);
+const time=(Math.floor(Math.random()*5)+5);
+
+correctAnswer=Math.round(jobs/time);
+
+document.getElementById("question").innerText=
+`${time}秒で${jobs}件処理。スループット(件/秒)は？`;
+
+}
+
+function submitAnswer(){
+
+const user=Number(document.getElementById("answer").value);
+
+if(Math.round(user)===Math.round(correctAnswer)){
+correctCount++;
+}else{
+
+if(!reviewMode){
+
+wrongQuestions.push({
+question:document.getElementById("question").innerText,
+correct:correctAnswer,
+user:user
+});
+
+}
+
+}
+
+currentQuestion++;
+
+if(reviewMode){
+reviewNext();
+return;
+}
+
+if(currentQuestion<totalQuestions){
+nextQuestion();
+}else{
+showResult();
+}
+
+}
+
+function showResult(){
+
+document.getElementById("quizScreen").classList.add("hidden");
+document.getElementById("resultScreen").classList.remove("hidden");
+
+document.getElementById("score").innerText=
+`正解 ${correctCount} / ${totalQuestions}
+正答率 ${Math.round(correctCount/totalQuestions*100)}%`;
+
+if(wrongQuestions.length>0){
+
+document.getElementById("reviewTitle").innerText="間違えた問題";
+
+let html="";
+
+wrongQuestions.forEach(q=>{
+
+html+=`
+<p>
+${q.question}<br>
+あなたの答え：${q.user}<br>
+正解：${q.correct}
+</p>
+<hr>
+`;
+
+});
+
+document.getElementById("review").innerHTML=html;
+
+document.getElementById("retryBtn").classList.remove("hidden");
+
+}else{
+
+document.getElementById("reviewTitle").innerText="全問正解！";
+
+}
+
+}
+
+function startReview(){
+
+reviewMode=true;
+
+reviewIndex=0;
+
+document.getElementById("resultScreen").classList.add("hidden");
+document.getElementById("quizScreen").classList.remove("hidden");
+
+currentQuestion=0;
+totalQuestions=wrongQuestions.length;
+
+reviewNext();
+
+}
+
+function reviewNext(){
+
+if(reviewIndex>=wrongQuestions.length){
+showResult();
+return;
+}
+
+document.getElementById("answer").value="";
+
+document.getElementById("progress").innerText=
+`復習 ${reviewIndex+1} / ${wrongQuestions.length}`;
+
+document.getElementById("question").innerText=
+wrongQuestions[reviewIndex].question;
+
+correctAnswer=wrongQuestions[reviewIndex].correct;
+
+reviewIndex++;
+
+}
+
+</script>
+
+</body>
+</html>
